@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>清空冰箱（可爱版 v2）</title>
+  <style>
+    :root{
+      --bg:#fff7fb; --bd:#f0d7e6; --bd2:#e7e7ff;
+      --ink:#1d1b22; --muted:#6b6470;
+      --accent:#ff5aa5; --accent2:#6c5ce7;
+      --good:#00b894; --warn:#ff7675;
+      --shadow: 0 10px 30px rgba(20,18,30,.08);
+      --radius:18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; color:var(--ink);
+      font-family: ui-rounded, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 10% -10%, #ffe6f2 0%, rgba(255,230,242,0) 60%),
+        radial-gradient(900px 600px at 110% 10%, #e8e6ff 0%, rgba(232,230,255,0) 55%),
+        radial-gradient(1000px 700px at 50% 120%, #e7fff6 0%, rgba(231,255,246,0) 60%),
+        var(--bg);
+    }
+    header{
+      position:sticky; top:0; z-index:5;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,.65);
+      border-bottom:1px solid rgba(240,215,230,.7);
+    }
+    .wrap{ max-width:1160px; margin:0 auto; padding:16px; }
+    .topbar{ display:flex; gap:14px; align-items:center; justify-content:space-between; }
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .logo{
+      width:44px; height:44px; border-radius:16px;
+      background: linear-gradient(135deg, rgba(255,90,165,.95), rgba(108,92,231,.95));
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+      color:#fff; font-weight:900;
+      user-select:none;
+    }
+    h1{ margin:0; font-size:20px; letter-spacing:.2px; }
+    .sub{ margin-top:2px; color:var(--muted); font-size:12.5px; line-height:1.35; }
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 12px; border-radius:999px; font-size:12px;
+      border:1px solid rgba(240,215,230,.9);
+      background: rgba(255,255,255,.75);
+      white-space:nowrap;
+    }
+    .pill b{ font-weight:900; }
+    .btn{
+      border:0; border-radius:14px;
+      padding:10px 12px;
+      background: #111; color:#fff;
+      font-weight:800; cursor:pointer;
+      box-shadow: 0 6px 18px rgba(17,17,17,.12);
+    }
+    .btn.secondary{
+      background: rgba(255,255,255,.9);
+      color: var(--ink);
+      border:1px solid rgba(240,215,230,.9);
+      box-shadow: none;
+    }
+    .btn.pink{ background: linear-gradient(135deg, var(--accent), #ff8ac3); }
+    .btn.purple{ background: linear-gradient(135deg, var(--accent2), #8a7dff); }
+    .btn:active{ transform: translateY(1px); }
+    .grid{
+      display:grid; gap:14px;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items:start;
+      padding:16px 0 24px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      header{ position:static; }
+    }
+    .panel{
+      background: rgba(255,255,255,.72);
+      border:1px solid rgba(240,215,230,.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panelHead{
+      padding:14px 14px 10px;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.65));
+      border-bottom: 1px solid rgba(240,215,230,.7);
+    }
+    .panelHead h2{ margin:0; font-size:15px; }
+    .panelBody{ padding:14px; }
+    .hint{ color:var(--muted); font-size:12.5px; line-height:1.4; }
+    .kpiRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .kpi{
+      flex:1; min-width: 150px;
+      padding:10px 12px;
+      border-radius:16px;
+      background: rgba(255,255,255,.9);
+      border:1px solid rgba(231,231,255,.85);
+    }
+    .kpi .t{ font-size:12px; color:var(--muted); }
+    .kpi .v{ font-size:18px; font-weight:900; margin-top:2px; }
+    .v.good{ color:var(--good); }
+    .v.warn{ color:var(--warn); }
+    table{ width:100%; border-collapse:separate; border-spacing:0 10px; }
+    th{ text-align:left; font-size:12px; color:var(--muted); font-weight:800; padding:0 8px 6px; }
+    td{ padding:0 6px; }
+    .field{
+      width:100%;
+      border-radius:14px;
+      border:1px solid rgba(240,215,230,.9);
+      background: rgba(255,255,255,.95);
+      padding:10px 10px;
+      font-size:13.5px;
+      outline:none;
+    }
+    select.field{ padding-right:26px; }
+    .rowBtns{ display:flex; gap:8px; justify-content:flex-end; align-items:center; }
+    .iconBtn{
+      width:36px; height:36px; border-radius:14px;
+      border:1px solid rgba(240,215,230,.9);
+      background: rgba(255,255,255,.95);
+      cursor:pointer;
+      display:grid; place-items:center;
+      font-weight:900;
+    }
+    .iconBtn:hover{ background: #fff; }
+    .sectionActions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .recipes{ display:grid; gap:12px; }
+    .recipe{
+      background: rgba(255,255,255,.95);
+      border:1px solid rgba(231,231,255,.85);
+      border-radius: 18px;
+      padding:12px 12px 10px;
+      box-shadow: 0 6px 18px rgba(20,18,30,.06);
+    }
+    .recipe h3{ margin:0; font-size:16px; }
+    .badgeRow{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .badge{
+      font-size:12px; font-weight:800;
+      padding:5px 9px;
+      border-radius:999px;
+      border:1px solid rgba(240,215,230,.95);
+      background: rgba(255,247,251,.9);
+      white-space:nowrap;
+    }
+    .badge.p{ border-color: rgba(108,92,231,.25); }
+    .badge.g{ border-color: rgba(0,184,148,.25); }
+    .meta{ margin-top:6px; font-size:12.5px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; }
+    .why{
+      margin-top:10px;
+      font-size:12.5px;
+      background: rgba(255,233,245,.65);
+      border:1px dashed rgba(255,90,165,.35);
+      padding:10px 10px;
+      border-radius:16px;
+      color:#3a2b36;
+      line-height:1.45;
+    }
+    details summary{ cursor:pointer; font-weight:900; }
+    ol{ margin:8px 0 0 18px; }
+    li{ margin:4px 0; }
+    a{ color:#0b57d0; text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+    .tiny{ font-size:12px; color:var(--muted); }
+    .cuteBox{
+      display:flex; gap:12px; align-items:center;
+      padding:12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.9);
+      border:1px solid rgba(240,215,230,.9);
+      margin-top:10px;
+    }
+    .fridgeArt{
+      width:70px; height:70px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(108,92,231,.18), rgba(255,90,165,.12));
+      border: 1px solid rgba(231,231,255,.85);
+      display:grid; place-items:center;
+      flex:0 0 auto;
+    }
+    .fridgeArt svg{ width:52px; height:52px; }
+    .toast{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius: 16px;
+      background: rgba(231,255,246,.9);
+      border:1px solid rgba(0,184,148,.22);
+      color:#0b5b4b;
+      font-size:12.5px;
+      display:none;
+    }
+    .smallList{
+      margin-top:10px;
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(240,215,230,.9);
+      border-radius: 16px;
+      padding:10px 12px;
+      font-size:12.5px;
+      color:#3a2b36;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">🧊</div>
+        <div>
+          <h1>清空冰箱</h1>
+          <div class="sub">v2：先“覆盖你的食材多样性”，再按“少买菜 + 快坏优先”排序</div>
+        </div>
+      </div>
+      <div class="rowBtns">
+        <span id="memberPill" class="pill">✨ 状态：<b>免费版</b>（示例）</span>
+        <button id="toggleMemberBtn" class="btn purple" type="button">模拟会员</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- 左：输入 -->
+    <section class="panel">
+      <div class="panelHead">
+        <div>
+          <h2>① 你的冰箱里有什么？</h2>
+          <div class="hint">逐条添加食材：名称、放了几天、保存方式（下拉）。</div>
+        </div>
+        <button id="addRowBtn" class="btn pink" type="button">+ 加一条</button>
+      </div>
+
+      <div class="panelBody">
+        <div class="cuteBox">
+          <div class="fridgeArt" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="18" y="8" width="28" height="48" rx="8" fill="white" stroke="rgba(108,92,231,.55)" stroke-width="2"/>
+              <line x1="18" y1="34" x2="46" y2="34" stroke="rgba(255,90,165,.55)" stroke-width="2"/>
+              <rect x="22" y="16" width="4" height="10" rx="2" fill="rgba(255,90,165,.8)"/>
+              <rect x="22" y="40" width="4" height="10" rx="2" fill="rgba(108,92,231,.8)"/>
+              <circle cx="42" cy="20" r="2" fill="rgba(0,184,148,.8)"/>
+              <circle cx="42" cy="44" r="2" fill="rgba(0,184,148,.8)"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-weight:900;">本版重点 🧺</div>
+            <div class="hint">会先挑一组菜谱，让它们<strong>尽量覆盖你输入的肉/菜/水果</strong>，避免只反复推荐炒蛋番茄；然后再把“最省买菜 + 最快坏优先”的排在前面。</div>
+          </div>
+        </div>
+
+        <div style="height:12px;"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:42%;">食材</th>
+              <th style="width:18%;">放了几天</th>
+              <th style="width:22%;">保存方式</th>
+              <th style="width:18%; text-align:right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTbody"></tbody>
+        </table>
+
+        <div class="sectionActions">
+          <button id="runBtn" class="btn" type="button">🍳 生成推荐</button>
+          <button id="fillDemoBtn" class="btn secondary" type="button">✨ 填入示例（含排骨）</button>
+          <button id="clearBtn" class="btn secondary" type="button">🧹 清空</button>
+        </div>
+
+        <div style="height:12px;"></div>
+        <div class="hint"><b>偏好（可选）</b></div>
+        <div class="kpiRow" style="margin-top:8px;">
+          <div class="kpi">
+            <div class="t">想吃的菜系/风格</div>
+            <input id="prefCuisine" class="field" placeholder="例如：川菜 / 日式 / 意式 / 泰式 / 清淡 / 辣" />
+          </div>
+          <div class="kpi">
+            <div class="t">忌口/过敏关键词</div>
+            <input id="prefAvoid" class="field" placeholder="例如：不吃猪肉 / 花生" />
+          </div>
+        </div>
+
+        <div id="toast" class="toast"></div>
+      </div>
+    </section>
+
+    <!-- 右：结果 -->
+    <section class="panel">
+      <div class="panelHead">
+        <div>
+          <h2>② 今天先做这些（覆盖更多食材）</h2>
+          <div class="hint">免费：展示 3 道；会员：展示 10 道（示例）。</div>
+        </div>
+        <span class="pill" title="先覆盖更多不同食材，再按少买菜+快坏优先排序">🧠 规则：先覆盖 · 再排序</span>
+      </div>
+
+      <div class="panelBody">
+        <div class="kpiRow" id="kpiRow"></div>
+        <div id="coverageNote" class="smallList" style="display:none;"></div>
+        <div style="height:10px;"></div>
+        <div class="recipes" id="results"></div>
+
+        <div style="height:12px;"></div>
+        <details>
+          <summary>还想更“准”？（下一步升级点）</summary>
+          <div class="hint" style="margin-top:8px;">
+            • 给每个食材增加“数量/克数” → 能更准确计算营养与可用性<br>
+            • 让你勾选“家中常备调料” → 默认拥有，不算“需要额外买”<br>
+            • 菜谱库扩到 200+（中/日/韩/泰/意/墨）→ 覆盖率会非常高
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/** ========= 菜谱库（更丰富，尽量覆盖肉/菜/主食） =========
+ * 说明：这是离线 MVP，所以视频用搜索链接；后续可接入真实菜谱/图片API或自建库。
+ */
+const RECIPES = [
+  // --- 家常蛋类/番茄（保留，但不会霸榜） ---
+  { id:"tomato_egg", title:"番茄炒蛋", cuisine:"中式", tags:["家常","10分钟"],
+    ingredients:["番茄","鸡蛋","葱","盐","酱油"],
+    steps:["番茄切块；鸡蛋打散加少许盐。","炒蛋盛出。","炒番茄出汁，加盐/酱油。","倒回鸡蛋翻炒，撒葱花。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E7%95%AA%E8%8C%84%E7%82%92%E8%9B%8B",
+    nutrition:{kcal:260, protein:16, fat:15, carbs:14, fiber:3}
+  },
+  { id:"tomato_omelet", title:"意式番茄欧姆蛋（清冰箱）", cuisine:"意式", tags:["早餐","简单"],
+    ingredients:["番茄","鸡蛋","盐","蒜"],
+    steps:["番茄切丁；鸡蛋打散。","蒜末炒香下番茄。","倒入蛋液小火定型。"],
+    videoUrl:"https://www.youtube.com/results?search_query=tomato+omelette",
+    nutrition:{kcal:280, protein:18, fat:17, carbs:12, fiber:3}
+  },
+
+  // --- 叶菜/蔬菜 ---
+  { id:"garlic_spinach", title:"蒜蓉菠菜", cuisine:"中式", tags:["清淡","快手"],
+    ingredients:["菠菜","蒜","盐"],
+    steps:["菠菜焯水。","蒜末炒香。","下菠菜翻炒加盐。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E8%92%9C%E8%93%89%E8%8F%A0%E8%8F%9C",
+    nutrition:{kcal:120, protein:6, fat:6, carbs:12, fiber:5}
+  },
+  { id:"broccoli_garlic", title:"蒜香西兰花", cuisine:"中式", tags:["低脂","配菜"],
+    ingredients:["西兰花","蒜","盐"],
+    steps:["西兰花焯水1分钟。","蒜末爆香。","下西兰花翻炒加盐。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E8%A5%BF%E5%85%B0%E8%8A%B1+%E8%92%9C%E9%A6%99",
+    nutrition:{kcal:160, protein:7, fat:7, carbs:18, fiber:6}
+  },
+  { id:"eggplant_garlic", title:"蒜香茄子（少油版）", cuisine:"中式", tags:["下饭","素菜"],
+    ingredients:["茄子","蒜","酱油","盐"],
+    steps:["茄子切条蒸/微波至软。","蒜末炒香。","下茄子加酱油/盐翻匀。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E8%92%9C%E9%A6%99%E8%8C%84%E5%AD%90",
+    nutrition:{kcal:220, protein:5, fat:10, carbs:30, fiber:8}
+  },
+  { id:"pepper_potato", title:"青椒土豆丝", cuisine:"中式", tags:["经典","快手"],
+    ingredients:["土豆","青椒","盐","醋"],
+    steps:["土豆切丝泡水去淀粉。","青椒切丝。","大火快炒，加盐和少许醋。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E9%9D%92%E6%A4%92%E5%9C%9F%E8%B1%86%E4%B8%9D",
+    nutrition:{kcal:260, protein:5, fat:6, carbs:48, fiber:6}
+  },
+  { id:"onion_mushroom", title:"洋葱炒蘑菇", cuisine:"中式", tags:["香","配菜"],
+    ingredients:["洋葱","蘑菇","盐","酱油"],
+    steps:["洋葱切丝；蘑菇切片。","先炒洋葱出香。","下蘑菇翻炒，加盐/酱油。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E6%B4%8B%E8%91%B1+%E8%98%91%E8%8F%87+%E7%82%92",
+    nutrition:{kcal:180, protein:6, fat:6, carbs:28, fiber:5}
+  },
+
+  // --- 豆腐 ---
+  { id:"mapo_tofu_simple", title:"麻婆豆腐（简化版）", cuisine:"川菜", tags:["下饭","微辣"],
+    ingredients:["豆腐","葱","蒜","酱油","盐"],
+    steps:["豆腐切块焯水。","蒜末炒香，加酱油和少量水。","下豆腐小火煮入味，撒葱。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E9%BA%BB%E5%A9%86%E8%B1%86%E8%85%90+%E7%AE%80%E5%8C%96",
+    nutrition:{kcal:260, protein:16, fat:14, carbs:16, fiber:3}
+  },
+
+  // --- 鸡肉 ---
+  { id:"scallion_chicken", title:"葱油鸡丝", cuisine:"中式", tags:["高蛋白","一锅"],
+    ingredients:["鸡胸肉","葱","盐","酱油","蒜"],
+    steps:["鸡胸肉煮熟撕丝。","葱切段蒜切末。","热油淋葱，兑酱油和盐。","拌匀即可。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E8%91%B1%E6%B2%B9%E9%B8%A1%E4%B8%9D",
+    nutrition:{kcal:240, protein:35, fat:8, carbs:6, fiber:1}
+  },
+  { id:"teriyaki_chicken", title:"照烧鸡（家常版）", cuisine:"日式", tags:["甜咸","下饭"],
+    ingredients:["鸡腿","酱油","糖","姜","蒜"],
+    steps:["鸡腿去骨煎至两面金黄。","加酱油+糖+少量水，收汁。","撒姜蒜末或用姜片同煎。"],
+    videoUrl:"https://www.youtube.com/results?search_query=teriyaki+chicken",
+    nutrition:{kcal:420, protein:30, fat:25, carbs:18, fiber:0}
+  },
+  { id:"oyakodon_like", title:"日式亲子丼（简化版）", cuisine:"日式", tags:["一碗饭","鲜甜"],
+    ingredients:["鸡胸肉","鸡蛋","酱油","葱"],
+    steps:["鸡肉切块，葱切段。","水+酱油煮开下鸡肉。","倒蛋液半凝固关火。","盖焖后浇饭上。"],
+    videoUrl:"https://www.youtube.com/results?search_query=%E4%BA%B2%E5%AD%90%E4%B8%BC+oyakodon",
+    nutrition:{kcal:380, protein:33, fat:16, carbs:24, fiber:1}
+  },
+
+  // --- 牛肉/猪肉 ---
+  { id:"beef_onion", title:"洋葱炒牛肉", cuisine:"中式", tags:["高蛋白","下饭"],
+    ingredients:["牛肉","洋葱","酱油","盐"],
+    steps:["牛肉切片，酱油抓匀腌10分钟。","洋葱炒软。","下牛肉快炒变色出锅。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E6%B4%8B%E8%91%B1%E7%82%92%E7%89%9B%E8%82%89",
+    nutrition:{kcal:420, protein:30, fat:26, carbs:18, fiber:2}
+  },
+  { id:"pork_ginger", title:"姜葱炒猪肉片", cuisine:"中式", tags:["快手","香"],
+    ingredients:["猪肉","姜","葱","酱油","盐"],
+    steps:["猪肉切片，酱油腌一下。","姜葱爆香。","下肉片快炒，加盐调味。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E5%A7%9C%E8%91%B1+%E7%82%92+%E7%8C%AA%E8%82%89",
+    nutrition:{kcal:460, protein:28, fat:32, carbs:10, fiber:1}
+  },
+
+  // --- 排骨（你特别提到） ---
+  { id:"ribs_braised", title:"红烧排骨", cuisine:"中式", tags:["经典","下饭"],
+    ingredients:["排骨","姜","蒜","酱油","糖","盐"],
+    steps:["排骨焯水洗净。","姜蒜爆香下排骨煎香。","加酱油+糖+水，小火炖至软烂，收汁。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E7%BA%A2%E7%83%A7%E6%8E%92%E9%AA%A8",
+    nutrition:{kcal:620, protein:32, fat:48, carbs:14, fiber:0}
+  },
+  { id:"ribs_potato", title:"土豆烧排骨", cuisine:"中式", tags:["一锅","饱腹"],
+    ingredients:["排骨","土豆","姜","蒜","酱油","盐"],
+    steps:["排骨焯水；土豆切块。","姜蒜爆香下排骨煎香。","加水+酱油炖20分钟。","下土豆炖至软烂，收汁加盐。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E5%9C%9F%E8%B1%86%E7%83%A7%E6%8E%92%E9%AA%A8",
+    nutrition:{kcal:680, protein:30, fat:42, carbs:48, fiber:5}
+  },
+  { id:"ribs_sour", title:"糖醋排骨（简化）", cuisine:"中式", tags:["酸甜","聚餐"],
+    ingredients:["排骨","酱油","糖","醋","盐"],
+    steps:["排骨焯水后煎香。","加酱油+糖+醋+少量水，小火焖。","收汁至挂浆。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E7%B3%96%E9%86%8B%E6%8E%92%E9%AA%A8+%E7%AE%80%E5%8C%96",
+    nutrition:{kcal:700, protein:30, fat:50, carbs:28, fiber:0}
+  },
+  { id:"ribs_corn_soup", title:"排骨玉米胡萝卜汤", cuisine:"中式", tags:["汤","清冰箱"],
+    ingredients:["排骨","玉米","胡萝卜","姜","盐"],
+    steps:["排骨焯水。","加水+姜煮开，转小火。","下玉米胡萝卜炖至软烂，加盐。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E6%8E%92%E9%AA%A8+%E7%8E%89%E7%B1%B3+%E6%B1%A4",
+    nutrition:{kcal:520, protein:28, fat:34, carbs:28, fiber:4}
+  },
+
+  // --- 主食/清库存 ---
+  { id:"fridge_fried_rice", title:"万能清冰箱蛋炒饭", cuisine:"中式", tags:["清库存","快手"],
+    ingredients:["鸡蛋","葱","盐","酱油","米饭"],
+    steps:["热锅爆香葱。","下蛋液炒散。","下米饭翻炒，盐/酱油调味。","任何剩菜切丁加入再炒匀。"],
+    videoUrl:"https://www.bilibili.com/search?keyword=%E8%9B%8B%E7%82%92%E9%A5%AD",
+    nutrition:{kcal:520, protein:16, fat:14, carbs:82, fiber:2}
+  },
+  { id:"pasta_veg", title:"蒜香蔬菜意面（清冰箱）", cuisine:"意式", tags:["一锅","可替换蔬菜"],
+    ingredients:["意面","蒜","洋葱","番茄","盐"],
+    steps:["意面煮熟。","蒜洋葱炒香，下番茄炒出汁。","拌入意面，加盐调味。"],
+    videoUrl:"https://www.youtube.com/results?search_query=garlic+vegetable+pasta",
+    nutrition:{kcal:560, protein:18, fat:14, carbs:92, fiber:8}
+  },
+
+  // --- 水果 ---
+  { id:"banana_smoothie", title:"香蕉苹果奶昔（可无奶）", cuisine:"甜品", tags:["5分钟","不浪费水果"],
+    ingredients:["香蕉","苹果"],
+    steps:["苹果去核切块，香蕉切段。","加水/冰块（或牛奶/酸奶）搅拌30秒。"],
+    videoUrl:"https://www.youtube.com/results?search_query=banana+apple+smoothie",
+    nutrition:{kcal:180, protein:2, fat:1, carbs:44, fiber:6}
+  },
+  { id:"fruit_yogurt", title:"水果酸奶杯（清冰箱）", cuisine:"甜品", tags:["免烹饪","低负担"],
+    ingredients:["香蕉","苹果","酸奶","坚果"],
+    steps:["水果切丁。","杯中分层：酸奶-水果-酸奶。","撒坚果即可。"],
+    videoUrl:"https://www.youtube.com/results?search_query=fruit+yogurt+parfait",
+    nutrition:{kcal:320, protein:10, fat:12, carbs:46, fiber:6}
+  }
+];
+
+/** ========= 保质期（粗略） ========= */
+const SHELF_LIFE = {
+  "菠菜": { fridge:3, freezer:30, room:1 },
+  "生菜": { fridge:5, freezer:20, room:1 },
+  "番茄": { fridge:7, freezer:30, room:4 },
+  "鸡蛋": { fridge:21, freezer:0, room:7 },
+  "鸡胸肉": { fridge:2, freezer:90, room:0 },
+  "鸡腿": { fridge:2, freezer:90, room:0 },
+  "牛肉": { fridge:2, freezer:120, room:0 },
+  "猪肉": { fridge:2, freezer:120, room:0 },
+  "排骨": { fridge:2, freezer:120, room:0 },
+  "葱": { fridge:10, freezer:60, room:2 },
+  "姜": { fridge:20, freezer:90, room:7 },
+  "蒜": { fridge:30, freezer:90, room:20 },
+  "苹果": { fridge:30, freezer:90, room:10 },
+  "香蕉": { fridge:5, freezer:60, room:4 },
+  "土豆": { fridge:14, freezer:0, room:10 },
+  "胡萝卜": { fridge:21, freezer:90, room:5 },
+  "西兰花": { fridge:5, freezer:60, room:1 },
+  "洋葱": { fridge:14, freezer:60, room:10 },
+  "蘑菇": { fridge:4, freezer:60, room:1 },
+  "豆腐": { fridge:3, freezer:30, room:0 },
+  "酱油": { fridge:180, freezer:0, room:180 },
+  "盐": { fridge:9999, freezer:9999, room:9999 },
+  "醋": { fridge:365, freezer:0, room:365 },
+  "糖": { fridge:9999, freezer:9999, room:9999 }
+};
+function norm(s){ return (s||"").trim().toLowerCase(); }
+function shelfLifeDays(name, storage){
+  const entry = SHELF_LIFE[name];
+  if(!entry){
+    if(storage==="freezer") return 60;
+    if(storage==="fridge") return 7;
+    return 3;
+  }
+  return entry[storage] ?? 7;
+}
+function urgency(item){
+  const life = shelfLifeDays(item.name, item.storage);
+  if(life<=0) return 0.1;
+  const left = life - item.daysStored;
+  return 1 / (Math.max(left, 0) + 1);
+}
+
+/** ========= UI：食材表格 ========= */
+const tbody = document.getElementById("itemsTbody");
+function option(text, value){
+  const o = document.createElement("option");
+  o.value = value; o.textContent = text;
+  return o;
+}
+function addRow(data){
+  const tr = document.createElement("tr");
+
+  const tdName = document.createElement("td");
+  const inpName = document.createElement("input");
+  inpName.className = "field";
+  inpName.placeholder = "例如：排骨 / 土豆 / 西兰花 / 牛肉 / 豆腐";
+  inpName.value = data?.name ?? "";
+  tdName.appendChild(inpName);
+
+  const tdDays = document.createElement("td");
+  const inpDays = document.createElement("input");
+  inpDays.className = "field";
+  inpDays.type = "number";
+  inpDays.min = "0";
+  inpDays.step = "1";
+  inpDays.placeholder = "0";
+  inpDays.value = (data?.daysStored ?? 0);
+  tdDays.appendChild(inpDays);
+
+  const tdStorage = document.createElement("td");
+  const sel = document.createElement("select");
+  sel.className = "field";
+  sel.appendChild(option("冷藏 fridge", "fridge"));
+  sel.appendChild(option("冷冻 freezer", "freezer"));
+  sel.appendChild(option("常温 room", "room"));
+  sel.value = data?.storage ?? "fridge";
+  tdStorage.appendChild(sel);
+
+  const tdOps = document.createElement("td");
+  tdOps.style.textAlign = "right";
+  const ops = document.createElement("div");
+  ops.className = "rowBtns";
+  const del = document.createElement("button");
+  del.className = "iconBtn";
+  del.type = "button";
+  del.title = "删除这一条";
+  del.textContent = "✖";
+  del.addEventListener("click", ()=>{
+    tr.remove();
+    showToast("已删除一条食材。");
+    run();
+  });
+  ops.appendChild(del);
+  tdOps.appendChild(ops);
+
+  tr.appendChild(tdName);
+  tr.appendChild(tdDays);
+  tr.appendChild(tdStorage);
+  tr.appendChild(tdOps);
+
+  [inpName, inpDays, sel].forEach(el=>{
+    el.addEventListener("change", ()=>run());
+    el.addEventListener("keyup", ()=>run());
+  });
+
+  tbody.appendChild(tr);
+}
+function getItems(){
+  const rows = Array.from(tbody.querySelectorAll("tr"));
+  const items = [];
+  for(const r of rows){
+    const inputs = r.querySelectorAll("input, select");
+    const name = (inputs[0]?.value ?? "").trim();
+    const days = Number(inputs[1]?.value ?? 0);
+    const storage = (inputs[2]?.value ?? "fridge");
+    if(!name) continue;
+    items.push({ name, daysStored: Number.isFinite(days) ? Math.max(0,days) : 0, storage });
+  }
+  return items;
+}
+
+/** ========= 核心：先覆盖多样性，再排序 =========
+ * 1) 为每道菜计算：用到哪些已输入食材、缺少多少、快坏优先得分等
+ * 2) 用贪心选择：每次挑“新增覆盖最多（且更紧急）食材”的菜，避免重复
+ * 3) 在选出的集合中，再按“少买菜 + 快坏优先 + 偏好”综合排序展示
+ */
+function buildRecipeFeatures(items, recipes, opts){
+  const itemMap = new Map(items.map(i=>[norm(i.name), i]));
+  const urgMap  = new Map(items.map(i=>[norm(i.name), urgency(i)]));
+  const cuisinePref = norm(opts.cuisine || "");
+  const avoid = norm(opts.avoid || "");
+
+  function preferenceBoost(r){
+    let b = 0;
+    if(cuisinePref){
+      if(norm(r.cuisine).includes(cuisinePref)) b += 0.10;
+      if((r.tags||[]).some(t=>norm(t).includes(cuisinePref))) b += 0.07;
+    }
+    if(avoid){
+      if(r.title.includes(avoid) || (r.ingredients||[]).some(x=>x.includes(avoid))) b -= 1.0;
+    }
+    return b;
+  }
+
+  const feats = recipes.map(r=>{
+    const needed = r.ingredients.map(norm);
+    const have = needed.filter(x=>itemMap.has(x));
+    const missing = needed.filter(x=>!itemMap.has(x));
+
+    // 覆盖率 & 缺少惩罚（越缺越扣）
+    const coverage = have.length / Math.max(needed.length, 1);
+    const missingRatio = missing.length / Math.max(needed.length, 1);
+
+    // 快坏优先：用到的越紧急越加分
+    const wasteReduction = have.reduce((s,ing)=> s + (urgMap.get(ing) ?? 0), 0);
+
+    // 偏好加成/忌口惩罚
+    const pb = preferenceBoost(r);
+
+    // 基础分：少买菜优先
+    const baseScore =
+      0.55*wasteReduction +
+      0.25*coverage -
+      0.65*missingRatio +
+      0.10*pb;
+
+    const haveSet = new Set(have);
+    return { r, needed, have, missing, coverage, wasteReduction, pb, baseScore, haveSet };
+  });
+
+  return { feats, itemMap, urgMap };
+}
+
+function jaccard(aSet, bSet){
+  let inter = 0;
+  for(const x of aSet){ if(bSet.has(x)) inter++; }
+  const union = aSet.size + bSet.size - inter;
+  return union ? inter/union : 0;
+}
+
+function selectForDiversity(feats, urgMap, maxPick){
+  // 只考虑“还算像样”的菜：至少用到1个你的食材
+  const candidates = feats.filter(f=>f.have.length>=1 && f.pb > -0.8);
+
+  const picked = [];
+  const covered = new Set();
+
+  for(let k=0; k<maxPick; k++){
+    let best = null;
+    let bestGain = -Infinity;
+
+    for(const f of candidates){
+      if(picked.includes(f)) continue;
+
+      // 新增覆盖（按紧急度加权）：没覆盖过的食材越紧急越值钱
+      let gain = 0;
+      for(const ing of f.have){
+        if(!covered.has(ing)){
+          gain += (urgMap.get(ing) ?? 0.05) + 0.25; // 0.25 让“覆盖新食材”非常重要
+        }
+      }
+
+      // 重复惩罚：与已选菜谱过于相似就扣分
+      let simPenalty = 0;
+      for(const p of picked){
+        simPenalty = Math.max(simPenalty, jaccard(f.haveSet, p.haveSet));
+      }
+      // 缺少越多扣得越多（保持“少买菜”）
+      const missingPenalty = f.missing.length * 0.35;
+
+      const totalGain = gain + 0.35*f.baseScore - 0.75*simPenalty - missingPenalty;
+
+      if(totalGain > bestGain){
+        bestGain = totalGain;
+        best = f;
+      }
+    }
+
+    if(!best) break;
+    picked.push(best);
+    for(const ing of best.have){ covered.add(ing); }
+  }
+
+  return { picked, covered, candidates };
+}
+
+function finalSort(picked){
+  // 在多样性选出的菜谱里，最后再按“更少缺失 + 更快坏 + 更高覆盖”排前面
+  return picked.slice().sort((a,b)=>{
+    const aKey = (a.missing.length*1.6) - (a.wasteReduction*1.8) - (a.coverage*0.8) - (a.pb*0.2);
+    const bKey = (b.missing.length*1.6) - (b.wasteReduction*1.8) - (b.coverage*0.8) - (b.pb*0.2);
+    return aKey - bKey; // key 越小越靠前
+  });
+}
+
+/** ========= 渲染 ========= */
+let isMember = false;
+const resultsEl = document.getElementById("results");
+const kpiRow = document.getElementById("kpiRow");
+const toastEl = document.getElementById("toast");
+const coverageNote = document.getElementById("coverageNote");
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toastEl.style.display="none", 1800);
+}
+function setMemberUI(){
+  const pill = document.getElementById("memberPill");
+  pill.innerHTML = `✨ 状态：<b>${isMember ? "会员" : "免费版"}</b>（示例）`;
+}
+function escapeHtml(s){
+  return (s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function nutritionLine(n){
+  if(!n) return "";
+  if(!isMember){
+    return `<div class="meta">营养（估算）：${n.kcal} kcal/份 · 蛋白质 ${n.protein}g</div>`;
+  }
+  return `<div class="meta">营养（估算）：${n.kcal} kcal/份 · P ${n.protein}g · F ${n.fat}g · C ${n.carbs}g · 纤维 ${n.fiber ?? "-"}g</div>`;
+}
+function renderKPI(items, coveredSet){
+  let urgent=0, soon=0;
+  for(const it of items){
+    const left = shelfLifeDays(it.name, it.storage) - it.daysStored;
+    if(left<=0) urgent++;
+    else if(left<=1) soon++;
+  }
+  const shown = isMember ? 10 : 3;
+  const cov = coveredSet ? coveredSet.size : 0;
+  kpiRow.innerHTML = `
+    <div class="kpi"><div class="t">食材条目</div><div class="v">${items.length}</div></div>
+    <div class="kpi"><div class="t">高风险（已超期）</div><div class="v ${urgent? "warn":"good"}">${urgent}</div></div>
+    <div class="kpi"><div class="t">1天内风险</div><div class="v ${soon? "warn":"good"}">${soon}</div></div>
+    <div class="kpi"><div class="t">本轮覆盖食材</div><div class="v">${cov}</div></div>
+    <div class="kpi"><div class="t">展示菜谱</div><div class="v">${shown}</div></div>
+  `;
+}
+
+function renderCoverage(items, coveredSet, candidates){
+  const all = new Set(items.map(i=>norm(i.name)));
+  const uncovered = Array.from(all).filter(x=>!coveredSet.has(x));
+
+  // 找出“菜谱库里压根没有覆盖到”的食材（方便你后续扩库）
+  const canCover = new Set();
+  for(const f of candidates){
+    for(const ing of f.have){ canCover.add(ing); }
+  }
+  const notInLibrary = uncovered.filter(x=>!canCover.has(x));
+
+  if(uncovered.length===0){
+    coverageNote.style.display = "block";
+    coverageNote.innerHTML = `🎉 这轮推荐已经覆盖你输入的食材（几乎都能用上）`;
+    return;
+  }
+
+  coverageNote.style.display = "block";
+  coverageNote.innerHTML = `
+    <b>覆盖提醒</b>：本轮还有 <b>${uncovered.length}</b> 个食材未被当前推荐用到：${uncovered.map(escapeHtml).join("、")}。
+    ${notInLibrary.length ? `<br>📌 其中这些在当前菜谱库里几乎找不到匹配：<b>${notInLibrary.map(escapeHtml).join("、")}</b>（你告诉我常见食材清单，我就能把库扩到更全）` : ""}
+  `;
+}
+
+function renderResults(list){
+  const limit = isMember ? 10 : 3;
+  const shown = list.slice(0, limit);
+
+  if(!shown.length){
+    resultsEl.innerHTML = `<div class="hint">暂时没有合适菜谱。你可以：多添加几样食材，或者把“常备调料”（盐/酱油/糖/醋/姜蒜葱）也写上。</div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = shown.map((f, idx)=>{
+    const { r, have, missing, coverage, baseScore, wasteReduction } = f;
+
+    const badges = [
+      `<span class="badge">🍽️ ${escapeHtml(r.cuisine || "—")}</span>`,
+      `<span class="badge g">🧺 覆盖 ${have.length}/${r.ingredients.length}</span>`,
+      `<span class="badge p">⚡ 快坏优先 ${wasteReduction.toFixed(2)}</span>`,
+      `<span class="badge">⭐ 排名 #${idx+1}</span>`
+    ].concat((r.tags||[]).slice(0,3).map(t=>`<span class="badge">${escapeHtml(t)}</span>`)).join("");
+
+    const whyLines = [];
+    if(have.length){
+      const used = have.slice(0,5).join("、");
+      whyLines.push(`• 用到你的食材：${escapeHtml(used)}${have.length>5?"…":""}`);
+    }
+    whyLines.push(`• 少买菜倾向：缺少 ${missing.length} 项（越少越靠前）`);
+    whyLines.push(`• 覆盖率：${Math.round(coverage*100)}%`);
+
+    const steps = (r.steps||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join("");
+
+    const missingNote = missing.length
+      ? `<div class="meta">需要补：<b>${missing.slice(0,6).map(escapeHtml).join("、")}${missing.length>6?"…":""}</b></div>`
+      : `<div class="meta">🎉 不用额外买食材（只用现有 + 常备调料）</div>`;
+
+    return `
+      <article class="recipe">
+        <h3>${escapeHtml(r.title)}</h3>
+        <div class="badgeRow">${badges}</div>
+        ${nutritionLine(r.nutrition)}
+        ${missingNote}
+
+        <div class="why">
+          <div style="font-weight:900; margin-bottom:6px;">为什么推荐</div>
+          ${whyLines.join("<br>")}
+        </div>
+
+        <details style="margin-top:10px;">
+          <summary>展开做法（图文版）</summary>
+          <ol>${steps}</ol>
+          <div class="tiny" style="margin-top:8px;">
+            视频参考：<a href="${r.videoUrl}" target="_blank" rel="noreferrer">${r.videoUrl}</a>
+          </div>
+        </details>
+      </article>
+    `;
+  }).join("");
+}
+
+function run(){
+  const items = getItems();
+  const cuisine = document.getElementById("prefCuisine").value;
+  const avoid = document.getElementById("prefAvoid").value;
+
+  const { feats, urgMap } = buildRecipeFeatures(items, RECIPES, {cuisine, avoid});
+
+  const maxPick = isMember ? 14 : 8; // 先挑更大集合，再截断展示，保证覆盖
+  const { picked, covered, candidates } = selectForDiversity(feats, urgMap, maxPick);
+
+  const sorted = finalSort(picked);
+
+  renderKPI(items, covered);
+  renderCoverage(items, covered, candidates);
+  renderResults(sorted);
+}
+
+/** ========= 事件 ========= */
+document.getElementById("addRowBtn").addEventListener("click", ()=>{
+  addRow({name:"", daysStored:0, storage:"fridge"});
+  showToast("已添加一条，请填写食材～");
+});
+document.getElementById("runBtn").addEventListener("click", ()=>{
+  run();
+  showToast("已生成推荐 ✅");
+});
+document.getElementById("fillDemoBtn").addEventListener("click", ()=>{
+  tbody.innerHTML = "";
+  [
+    {name:"排骨", daysStored:2, storage:"fridge"},
+    {name:"土豆", daysStored:8, storage:"room"},
+    {name:"胡萝卜", daysStored:6, storage:"fridge"},
+    {name:"番茄", daysStored:5, storage:"fridge"},
+    {name:"鸡蛋", daysStored:14, storage:"fridge"},
+    {name:"西兰花", daysStored:3, storage:"fridge"},
+    {name:"葱", daysStored:9, storage:"fridge"},
+    {name:"姜", daysStored:18, storage:"fridge"},
+    {name:"蒜", daysStored:25, storage:"room"},
+    {name:"酱油", daysStored:90, storage:"room"},
+    {name:"盐", daysStored:999, storage:"room"},
+    {name:"糖", daysStored:999, storage:"room"},
+    {name:"醋", daysStored:200, storage:"room"}
+  ].forEach(addRow);
+  showToast("示例已填入（含排骨）✨");
+  run();
+});
+document.getElementById("clearBtn").addEventListener("click", ()=>{
+  tbody.innerHTML = "";
+  addRow({name:"", daysStored:0, storage:"fridge"});
+  addRow({name:"", daysStored:0, storage:"fridge"});
+  document.getElementById("results").innerHTML = `<div class="hint">先在左边添加食材，然后点击“生成推荐”。</div>`;
+  coverageNote.style.display="none";
+  run();
+});
+document.getElementById("toggleMemberBtn").addEventListener("click", ()=>{
+  isMember = !isMember;
+  setMemberUI();
+  showToast(isMember ? "会员已开启（示例）💎" : "已切回免费版（示例）");
+  run();
+});
+document.getElementById("prefCuisine").addEventListener("input", run);
+document.getElementById("prefAvoid").addEventListener("input", run);
+
+/** ========= 初始化 ========= */
+function init(){
+  // 默认：给一组比较多样的食材，避免页面一上来就“炒蛋番茄”
+  [
+    {name:"排骨", daysStored:2, storage:"fridge"},
+    {name:"菠菜", daysStored:2, storage:"fridge"},
+    {name:"鸡蛋", daysStored:12, storage:"fridge"},
+    {name:"番茄", daysStored:4, storage:"fridge"},
+    {name:"土豆", daysStored:7, storage:"room"},
+    {name:"葱", daysStored:7, storage:"fridge"},
+    {name:"蒜", daysStored:20, storage:"room"},
+    {name:"姜", daysStored:15, storage:"fridge"},
+    {name:"酱油", daysStored:60, storage:"room"},
+    {name:"盐", daysStored:999, storage:"room"},
+    {name:"糖", daysStored:999, storage:"room"},
+    {name:"醋", daysStored:120, storage:"room"}
+  ].forEach(addRow);
+
+  setMemberUI();
+  run();
+}
+init();
+</script>
+</body>
+</html>
